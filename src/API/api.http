@@ -1,0 +1,15 @@
+@baseUrl = http://localhost:5000
+
+### Criar funcionário
+POST {{baseUrl}}/api/funcionarios
+Content-Type: application/json
+
+{
+  "nome": "João",
+  "matricula": "MAT-001",
+  "email": "joao@ifce.edu.br",
+  "cargo": 1
+}
+
+### Listar funcionários
+GET {{baseUrl}}/api/funcionarios

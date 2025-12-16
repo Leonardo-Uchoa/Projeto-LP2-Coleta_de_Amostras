@@ -1,0 +1,115 @@
+@startuml
+' Diagrama de Classes - Projeto Amostras (v2)
+' Gerado a partir da lista de entidades do seu projeto
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty methods
+
+' ======= Classes =======
+class Funcionario {
+  +Id: int
+  +Nome: string
+  +Matricula: string
+  +Email: string
+  +Cargo: ...
+}
+
+class Amostra {
+  +Id: int
+  +Nome: string
+  +Lote: string
+  +Validade: DateTime
+  +Quantidade: int
+  +FuncionarioQueGuardouId: int
+}
+
+class AmostraEnvase {
+  +PrateleiraId: int
+  +CaixaContraProvaId: int?
+}
+
+class AmostraExtracao {
+  +CaixaCamaraFriaId: int
+}
+
+class EtiquetaAnalise {
+  +Id: int
+  +Brix: decimal
+  +Ratio: decimal
+  +Ph: decimal
+  +Acidez: decimal
+  +AmostraExtracaoId: int
+}
+
+class SalaContraProva {
+  +Id: int
+  +Tipo: PET/SIG
+}
+
+class Prateleira {
+  +Id: int
+  +Numero: int
+  +SalaContraProvaId: int
+}
+
+class CaixaContraProva {
+  +Id: int
+  +Codigo: string
+  +PrateleiraId: int
+}
+
+class CamaraFria {
+  +Id: int
+  +Nome: string
+}
+
+class CaixaCamaraFria {
+  +Id: int
+  +Codigo: string  ' ex: "25/67"
+  +CamaraFriaId: int
+}
+
+class PedidoRetirada {
+  +Id: int
+  +CriadoEm: DateTime
+  +SolicitanteId: int
+  +FuncionarioQueRetirouId: int?
+}
+
+class PedidoItem {
+  +PedidoRetiradaId: int
+  +AmostraId: int
+  +Quantidade: int
+}
+
+' ======= Herança (especializações de Amostra) =======
+Amostra <|-- AmostraEnvase
+Amostra <|-- AmostraExtracao
+
+' ======= Relações (com multiplicidades) =======
+
+' Contra-prova: Sala -> Prateleira -> CaixaContraProva -> AmostraEnvase
+SalaContraProva "1" -- "0..*" Prateleira : possui
+Prateleira "1" -- "0..*" CaixaContraProva : organiza
+CaixaContraProva "1" -- "0..*" AmostraEnvase : armazena
+
+' Câmara fria: Camara -> Caixa -> AmostraExtracao
+CamaraFria "1" -- "0..*" CaixaCamaraFria : possui
+CaixaCamaraFria "1" -- "0..*" AmostraExtracao : armazena
+
+' Funcionário guarda amostras
+Funcionario "1" -- "0..*" Amostra : guardou
+
+' Pedido e itens (N–N Pedido<->Amostra via PedidoItem)
+PedidoRetirada "1" -- "1..*" PedidoItem : itens
+Amostra "1" -- "0..*" PedidoItem : referenciada
+
+' Pedido: solicitante e quem retirou (duas associações)
+Funcionario "1" -- "0..*" PedidoRetirada : solicita
+Funcionario "0..*" -- "0..1" PedidoRetirada : retira
+
+' 1–1 Etiqueta de análise da extração
+AmostraExtracao "1" -- "1" EtiquetaAnalise : tem
+
+@enduml
