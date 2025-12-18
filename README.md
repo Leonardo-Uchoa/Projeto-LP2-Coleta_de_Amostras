@@ -54,3 +54,6 @@ dotnet ef database update
 ## Observações
 - O diagrama PlantUML está em `docs/diagrama_classes_amostras_v2.puml`.
 - Para evitar ciclos de JSON, o projeto já usa `ReferenceHandler.IgnoreCycles`.
+
+## Para rodar
+- Comando: ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5000 dotnet run --project src/API
