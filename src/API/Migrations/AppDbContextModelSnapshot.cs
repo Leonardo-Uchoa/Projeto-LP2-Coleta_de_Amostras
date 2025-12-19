@@ -35,21 +35,21 @@ namespace API.Migrations
 
                     b.Property<string>("Lote")
                         .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)");
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
 
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
-                    b.Property<int>("Quantidade")
+                    b.Property<int>("TamanhoEmMl")
                         .HasColumnType("integer");
 
                     b.Property<string>("TipoAmostra")
                         .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("character varying(8)");
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<DateTime>("Validade")
                         .HasColumnType("timestamp with time zone");
@@ -63,101 +63,6 @@ namespace API.Migrations
                     b.HasDiscriminator<string>("TipoAmostra").HasValue("Amostra");
 
                     b.UseTphMappingStrategy();
-                });
-
-            modelBuilder.Entity("API.Models.Entities.CaixaCamaraFria", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CamaraFriaId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Codigo")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CamaraFriaId");
-
-                    b.ToTable("CaixasCamaraFria");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.CaixaContraProva", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Codigo")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)");
-
-                    b.Property<int>("PrateleiraId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PrateleiraId");
-
-                    b.ToTable("CaixasContraProva");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.CamaraFria", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Nome")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("CamarasFrias");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.EtiquetaAnalise", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<decimal>("Acidez")
-                        .HasColumnType("numeric");
-
-                    b.Property<int>("AmostraExtracaoId")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal>("Brix")
-                        .HasColumnType("numeric");
-
-                    b.Property<decimal>("Ph")
-                        .HasColumnType("numeric");
-
-                    b.Property<decimal>("Ratio")
-                        .HasColumnType("numeric");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AmostraExtracaoId")
-                        .IsUnique();
-
-                    b.ToTable("EtiquetasAnalise");
                 });
 
             modelBuilder.Entity("API.Models.Entities.Funcionario", b =>
@@ -188,34 +93,13 @@ namespace API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Email")
-                        .IsUnique();
-
                     b.HasIndex("Matricula")
                         .IsUnique();
 
                     b.ToTable("Funcionarios");
                 });
 
-            modelBuilder.Entity("API.Models.Entities.PedidoItem", b =>
-                {
-                    b.Property<int>("PedidoRetiradaId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("AmostraId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Quantidade")
-                        .HasColumnType("integer");
-
-                    b.HasKey("PedidoRetiradaId", "AmostraId");
-
-                    b.HasIndex("AmostraId");
-
-                    b.ToTable("PedidoItens");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.PedidoRetirada", b =>
+            modelBuilder.Entity("API.Models.Entities.Pedido", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -226,7 +110,21 @@ namespace API.Migrations
                     b.Property<DateTime>("CriadoEm")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int?>("FuncionarioQueRetirouId")
+                    b.Property<int>("FuncionarioQueVaiRetirarId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LocalNumero")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LoteAmostra")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("Origem")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Quantidade")
                         .HasColumnType("integer");
 
                     b.Property<int>("SolicitanteId")
@@ -234,83 +132,37 @@ namespace API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FuncionarioQueRetirouId");
+                    b.HasIndex("FuncionarioQueVaiRetirarId");
 
                     b.HasIndex("SolicitanteId");
 
-                    b.ToTable("PedidosRetirada");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.Prateleira", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("Numero")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("SalaContraProvaId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("SalaContraProvaId");
-
-                    b.ToTable("Prateleiras");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.SalaContraProva", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("Tipo")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("SalasContraProva");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.AmostraEnvase", b =>
-                {
-                    b.HasBaseType("API.Models.Entities.Amostra");
-
-                    b.Property<int?>("CaixaContraProvaId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("PrateleiraId")
-                        .HasColumnType("integer");
-
-                    b.HasIndex("CaixaContraProvaId");
-
-                    b.HasIndex("PrateleiraId");
-
-                    b.HasDiscriminator().HasValue("Envase");
+                    b.ToTable("Pedidos");
                 });
 
             modelBuilder.Entity("API.Models.Entities.AmostraExtracao", b =>
                 {
                     b.HasBaseType("API.Models.Entities.Amostra");
 
-                    b.Property<int>("CaixaCamaraFriaId")
+                    b.Property<int>("CaixaCamaraFriaNumero")
                         .HasColumnType("integer");
 
-                    b.HasIndex("CaixaCamaraFriaId");
-
                     b.HasDiscriminator().HasValue("Extracao");
+                });
+
+            modelBuilder.Entity("API.Models.Entities.AmostraSuco", b =>
+                {
+                    b.HasBaseType("API.Models.Entities.Amostra");
+
+                    b.Property<int>("PrateleiraContraProvaNumero")
+                        .HasColumnType("integer");
+
+                    b.HasDiscriminator().HasValue("Suco");
                 });
 
             modelBuilder.Entity("API.Models.Entities.Amostra", b =>
                 {
                     b.HasOne("API.Models.Entities.Funcionario", "FuncionarioQueGuardou")
-                        .WithMany("AmostrasGuardadas")
+                        .WithMany()
                         .HasForeignKey("FuncionarioQueGuardouId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -318,165 +170,23 @@ namespace API.Migrations
                     b.Navigation("FuncionarioQueGuardou");
                 });
 
-            modelBuilder.Entity("API.Models.Entities.CaixaCamaraFria", b =>
+            modelBuilder.Entity("API.Models.Entities.Pedido", b =>
                 {
-                    b.HasOne("API.Models.Entities.CamaraFria", "CamaraFria")
-                        .WithMany("Caixas")
-                        .HasForeignKey("CamaraFriaId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("API.Models.Entities.Funcionario", "FuncionarioQueVaiRetirar")
+                        .WithMany()
+                        .HasForeignKey("FuncionarioQueVaiRetirarId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.Navigation("CamaraFria");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.CaixaContraProva", b =>
-                {
-                    b.HasOne("API.Models.Entities.Prateleira", "Prateleira")
-                        .WithMany("Caixas")
-                        .HasForeignKey("PrateleiraId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Prateleira");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.EtiquetaAnalise", b =>
-                {
-                    b.HasOne("API.Models.Entities.AmostraExtracao", "AmostraExtracao")
-                        .WithOne("EtiquetaAnalise")
-                        .HasForeignKey("API.Models.Entities.EtiquetaAnalise", "AmostraExtracaoId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("AmostraExtracao");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.PedidoItem", b =>
-                {
-                    b.HasOne("API.Models.Entities.Amostra", "Amostra")
-                        .WithMany("PedidoItens")
-                        .HasForeignKey("AmostraId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("API.Models.Entities.PedidoRetirada", "PedidoRetirada")
-                        .WithMany("Itens")
-                        .HasForeignKey("PedidoRetiradaId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Amostra");
-
-                    b.Navigation("PedidoRetirada");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.PedidoRetirada", b =>
-                {
-                    b.HasOne("API.Models.Entities.Funcionario", "FuncionarioQueRetirou")
-                        .WithMany("PedidosRetirados")
-                        .HasForeignKey("FuncionarioQueRetirouId")
-                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("API.Models.Entities.Funcionario", "Solicitante")
-                        .WithMany("PedidosSolicitados")
+                        .WithMany()
                         .HasForeignKey("SolicitanteId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("FuncionarioQueRetirou");
+                    b.Navigation("FuncionarioQueVaiRetirar");
 
                     b.Navigation("Solicitante");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.Prateleira", b =>
-                {
-                    b.HasOne("API.Models.Entities.SalaContraProva", "SalaContraProva")
-                        .WithMany("Prateleiras")
-                        .HasForeignKey("SalaContraProvaId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("SalaContraProva");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.AmostraEnvase", b =>
-                {
-                    b.HasOne("API.Models.Entities.CaixaContraProva", "CaixaContraProva")
-                        .WithMany("AmostrasEnvase")
-                        .HasForeignKey("CaixaContraProvaId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("API.Models.Entities.Prateleira", "Prateleira")
-                        .WithMany("AmostrasEnvase")
-                        .HasForeignKey("PrateleiraId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("CaixaContraProva");
-
-                    b.Navigation("Prateleira");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.AmostraExtracao", b =>
-                {
-                    b.HasOne("API.Models.Entities.CaixaCamaraFria", "CaixaCamaraFria")
-                        .WithMany("AmostrasExtracao")
-                        .HasForeignKey("CaixaCamaraFriaId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("CaixaCamaraFria");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.Amostra", b =>
-                {
-                    b.Navigation("PedidoItens");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.CaixaCamaraFria", b =>
-                {
-                    b.Navigation("AmostrasExtracao");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.CaixaContraProva", b =>
-                {
-                    b.Navigation("AmostrasEnvase");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.CamaraFria", b =>
-                {
-                    b.Navigation("Caixas");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.Funcionario", b =>
-                {
-                    b.Navigation("AmostrasGuardadas");
-
-                    b.Navigation("PedidosRetirados");
-
-                    b.Navigation("PedidosSolicitados");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.PedidoRetirada", b =>
-                {
-                    b.Navigation("Itens");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.Prateleira", b =>
-                {
-                    b.Navigation("AmostrasEnvase");
-
-                    b.Navigation("Caixas");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.SalaContraProva", b =>
-                {
-                    b.Navigation("Prateleiras");
-                });
-
-            modelBuilder.Entity("API.Models.Entities.AmostraExtracao", b =>
-                {
-                    b.Navigation("EtiquetaAnalise");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,15 +1,51 @@
 @baseUrl = http://localhost:5000
 
 ### Criar funcionário
-POST {{baseUrl}}/api/funcionarios
+POST {{baseUrl}}/api/Funcionarios
 Content-Type: application/json
 
 {
-  "nome": "João",
+  "nome": "Leo",
   "matricula": "MAT-001",
-  "email": "joao@ifce.edu.br",
+  "email": "leo@gmail.com",
   "cargo": 1
 }
 
-### Listar funcionários
-GET {{baseUrl}}/api/funcionarios
+### Criar amostra de suco
+POST {{baseUrl}}/api/AmostrasSuco
+Content-Type: application/json
+
+{
+  "nome": "Suco de fruta",
+  "lote": "L-2025-001",
+  "validade": "2026-12-19T00:00:00Z",
+  "tamanhoEmMl": 1000,
+  "prateleiraContraProvaNumero": 12,
+  "funcionarioQueGuardouId": 1
+}
+
+### Criar amostra de extração
+POST {{baseUrl}}/api/AmostrasExtracao
+Content-Type: application/json
+
+{
+  "nome": "Aroma",
+  "lote": "EX-2025-009",
+  "validade": "2026-10-01T00:00:00Z",
+  "tamanhoEmMl": 200,
+  "caixaCamaraFriaNumero": 7,
+  "funcionarioQueGuardouId": 1
+}
+
+### Criar pedido
+POST {{baseUrl}}/api/Pedidos
+Content-Type: application/json
+
+{
+  "solicitanteId": 1,
+  "funcionarioQueVaiRetirarId": 1,
+  "loteAmostra": "L-2025-001",
+  "origem": 0,
+  "localNumero": 12,
+  "quantidade": 2
+}

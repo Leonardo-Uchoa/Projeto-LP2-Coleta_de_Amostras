@@ -1,7 +1,6 @@
 using API.Data;
 using API.Models.DTOs;
 using API.Models.Entities;
-using API.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,45 +13,82 @@ public class PedidosController : ControllerBase
     private readonly AppDbContext _db;
     public PedidosController(AppDbContext db) => _db = db;
 
-    [HttpPost]
-    public async Task<IActionResult> Create(PedidoCreateDto dto)
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<PedidoReadDto>>> GetAll()
+        => Ok(await _db.Pedidos.OrderByDescending(p => p.CriadoEm)
+            .Select(p => new PedidoReadDto(p.Id, p.CriadoEm, p.SolicitanteId, p.FuncionarioQueVaiRetirarId, p.LoteAmostra, p.Origem, p.LocalNumero, p.Quantidade))
+            .ToListAsync());
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<PedidoReadDto>> GetById(int id)
     {
-        Guard.Against(dto.Itens is null || dto.Itens.Count == 0, "Pedido precisa de pelo menos 1 item.");
+        var p = await _db.Pedidos.FindAsync(id);
+        if (p is null) return NotFound();
+        return Ok(new PedidoReadDto(p.Id, p.CriadoEm, p.SolicitanteId, p.FuncionarioQueVaiRetirarId, p.LoteAmostra, p.Origem, p.LocalNumero, p.Quantidade));
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<PedidoReadDto>> Create(PedidoCreateDto dto)
+    {
+        if (dto.Quantidade <= 0 || dto.LocalNumero <= 0 || string.IsNullOrWhiteSpace(dto.LoteAmostra))
+            return BadRequest("Quantidade e LocalNumero devem ser > 0, e LoteAmostra é obrigatório.");
 
         if (!await _db.Funcionarios.AnyAsync(f => f.Id == dto.SolicitanteId))
             return BadRequest("SolicitanteId inválido.");
 
-        if (dto.Itens.Any(i => i.Quantidade <= 0))
-            return BadRequest("Quantidade de item deve ser > 0.");
+        if (!await _db.Funcionarios.AnyAsync(f => f.Id == dto.FuncionarioQueVaiRetirarId))
+            return BadRequest("FuncionarioQueVaiRetirarId inválido.");
 
-        var ids = dto.Itens.Select(i => i.AmostraId).Distinct().ToList();
-        var existentes = await _db.Amostras.Where(a => ids.Contains(a.Id)).Select(a => a.Id).ToListAsync();
-
-        var faltando = ids.Except(existentes).ToList();
-        if (faltando.Count > 0)
-            return BadRequest($"Amostras inexistentes: {string.Join(", ", faltando)}");
-
-        var pedido = new PedidoRetirada
+        var p = new Pedido
         {
             SolicitanteId = dto.SolicitanteId,
-            Itens = dto.Itens.Select(i => new PedidoItem { AmostraId = i.AmostraId, Quantidade = i.Quantidade }).ToList()
+            FuncionarioQueVaiRetirarId = dto.FuncionarioQueVaiRetirarId,
+            LoteAmostra = dto.LoteAmostra,
+            Origem = dto.Origem,
+            LocalNumero = dto.LocalNumero,
+            Quantidade = dto.Quantidade
         };
 
-        _db.PedidosRetirada.Add(pedido);
+        _db.Pedidos.Add(p);
         await _db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetById), new { id = pedido.Id }, new { pedido.Id });
+        return CreatedAtAction(nameof(GetById), new { id = p.Id },
+            new PedidoReadDto(p.Id, p.CriadoEm, p.SolicitanteId, p.FuncionarioQueVaiRetirarId, p.LoteAmostra, p.Origem, p.LocalNumero, p.Quantidade));
     }
 
-    [HttpGet("{id:int}")]
-    public async Task<IActionResult> GetById(int id)
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, PedidoUpdateDto dto)
     {
-        var pedido = await _db.PedidosRetirada
-            .AsNoTracking()
-            .Include(p => p.Itens)
-            .ThenInclude(i => i.Amostra)
-            .FirstOrDefaultAsync(p => p.Id == id);
+        var p = await _db.Pedidos.FindAsync(id);
+        if (p is null) return NotFound();
 
-        return pedido is null ? NotFound() : Ok(pedido);
+        if (dto.Quantidade <= 0 || dto.LocalNumero <= 0 || string.IsNullOrWhiteSpace(dto.LoteAmostra))
+            return BadRequest("Quantidade e LocalNumero devem ser > 0, e LoteAmostra é obrigatório.");
+
+        if (!await _db.Funcionarios.AnyAsync(f => f.Id == dto.SolicitanteId))
+            return BadRequest("SolicitanteId inválido.");
+
+        if (!await _db.Funcionarios.AnyAsync(f => f.Id == dto.FuncionarioQueVaiRetirarId))
+            return BadRequest("FuncionarioQueVaiRetirarId inválido.");
+
+        p.SolicitanteId = dto.SolicitanteId;
+        p.FuncionarioQueVaiRetirarId = dto.FuncionarioQueVaiRetirarId;
+        p.LoteAmostra = dto.LoteAmostra;
+        p.Origem = dto.Origem;
+        p.LocalNumero = dto.LocalNumero;
+        p.Quantidade = dto.Quantidade;
+
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var p = await _db.Pedidos.FindAsync(id);
+        if (p is null) return NotFound();
+        _db.Pedidos.Remove(p);
+        await _db.SaveChangesAsync();
+        return NoContent();
     }
 }

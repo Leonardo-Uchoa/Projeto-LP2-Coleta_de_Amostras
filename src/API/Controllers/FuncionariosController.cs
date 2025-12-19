@@ -14,54 +14,44 @@ public class FuncionariosController : ControllerBase
     public FuncionariosController(AppDbContext db) => _db = db;
 
     [HttpGet]
-    public async Task<ActionResult<List<FuncionarioReadDto>>> GetAll()
-    {
-        var list = await _db.Funcionarios
+    public async Task<ActionResult<IEnumerable<FuncionarioReadDto>>> GetAll()
+        => Ok(await _db.Funcionarios
             .OrderBy(f => f.Id)
             .Select(f => new FuncionarioReadDto(f.Id, f.Nome, f.Matricula, f.Email, f.Cargo))
-            .ToListAsync();
-
-        return Ok(list);
-    }
+            .ToListAsync());
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<FuncionarioReadDto>> GetById(int id)
     {
         var f = await _db.Funcionarios.FindAsync(id);
         if (f is null) return NotFound();
-
         return Ok(new FuncionarioReadDto(f.Id, f.Nome, f.Matricula, f.Email, f.Cargo));
     }
 
     [HttpPost]
     public async Task<ActionResult<FuncionarioReadDto>> Create(FuncionarioCreateDto dto)
     {
-        var entity = new Funcionario
-        {
-            Nome = dto.Nome,
-            Matricula = dto.Matricula,
-            Email = dto.Email,
-            Cargo = dto.Cargo
-        };
+        if (await _db.Funcionarios.AnyAsync(x => x.Matricula == dto.Matricula))
+            return Conflict("Matrícula já cadastrada.");
 
-        _db.Funcionarios.Add(entity);
+        var f = new Funcionario { Nome = dto.Nome, Matricula = dto.Matricula, Email = dto.Email, Cargo = dto.Cargo };
+        _db.Funcionarios.Add(f);
         await _db.SaveChangesAsync();
 
-        var read = new FuncionarioReadDto(entity.Id, entity.Nome, entity.Matricula, entity.Email, entity.Cargo);
-        return CreatedAtAction(nameof(GetById), new { id = entity.Id }, read);
+        return CreatedAtAction(nameof(GetById), new { id = f.Id },
+            new FuncionarioReadDto(f.Id, f.Nome, f.Matricula, f.Email, f.Cargo));
     }
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, FuncionarioUpdateDto dto)
     {
-        var entity = await _db.Funcionarios.FindAsync(id);
-        if (entity is null) return NotFound();
+        var f = await _db.Funcionarios.FindAsync(id);
+        if (f is null) return NotFound();
 
-        entity.Nome = dto.Nome;
-        entity.Matricula = dto.Matricula;
-        entity.Email = dto.Email;
-        entity.Cargo = dto.Cargo;
+        if (await _db.Funcionarios.AnyAsync(x => x.Id != id && x.Matricula == dto.Matricula))
+            return Conflict("Matrícula já cadastrada.");
 
+        f.Nome = dto.Nome; f.Matricula = dto.Matricula; f.Email = dto.Email; f.Cargo = dto.Cargo;
         await _db.SaveChangesAsync();
         return NoContent();
     }
@@ -69,10 +59,9 @@ public class FuncionariosController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var entity = await _db.Funcionarios.FindAsync(id);
-        if (entity is null) return NotFound();
-
-        _db.Funcionarios.Remove(entity);
+        var f = await _db.Funcionarios.FindAsync(id);
+        if (f is null) return NotFound();
+        _db.Funcionarios.Remove(f);
         await _db.SaveChangesAsync();
         return NoContent();
     }

@@ -6,4 +6,9 @@ public static class Guard
     {
         if (condition) throw new ArgumentException(message);
     }
+
+    public static void NotNull(object? value, string message)
+    {
+        if (value is null) throw new ArgumentException(message);
+    }
 }

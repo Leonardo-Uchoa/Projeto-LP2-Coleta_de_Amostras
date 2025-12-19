@@ -1,56 +1,29 @@
-# Amostras API (LP2) — .NET 9 + EF Core + PostgreSQL
+# Projeto LP2 - Coleta de Amostras
 
-Projeto para a disciplina de LP2 (IFCE — Campus Aracati). Domínio inspirado no processo de coleta/organização/retirada de amostras.
+Recursos (CRUD):
+- Funcionários: `/api/Funcionarios`
+- Amostras de Suco: `/api/AmostrasSuco`
+- Amostras de Extração: `/api/AmostrasExtracao`
+- Pedidos: `/api/Pedidos`
 
-## Requisitos (resumo)
-- Web API com Controllers
-- EF Core com migrations
-- Banco PostgreSQL (local, sem Docker)
-- Diagrama de classes no repositório (`docs/`)
-
-## Pré-requisitos
-- .NET 9 SDK
-- PostgreSQL instalado e rodando (porta 5432)
-
-## Configuração do banco
-Crie o banco:
-```sql
-CREATE DATABASE amostrasdb;
+## Rodar (PostgreSQL local)
+1. Criar usuário/banco (Linux):
+```bash
+sudo -u postgres psql -c "CREATE USER lp2 WITH PASSWORD 'lp2';" 2>/dev/null || true
+sudo -u postgres psql -c "DROP DATABASE IF EXISTS amostrasdb_lp2;"
+sudo -u postgres psql -c "CREATE DATABASE amostrasdb_lp2 OWNER lp2;"
 ```
 
-Atualize a connection string em `src/API/appsettings.Development.json` (se necessário):
-```json
-"Host=localhost;Port=5432;Database=amostrasdb;Username=postgres;Password=postgres"
-```
-
-## Rodar o projeto
-Entre na pasta do projeto:
+2. Rodar migrations e API:
 ```bash
 cd src/API
-```
-
-Execute:
-```bash
 dotnet restore
-dotnet run
-```
-
-Acesse o Swagger:
-- http://localhost:5000/swagger
-- https://localhost:5001/swagger
-
-## Migrations (EF Core)
-Instale o dotnet-ef (uma vez):
-```bash
-dotnet tool install --global dotnet-ef
-```
-
-Crie a migration inicial e aplique no banco:
-```bash
+dotnet tool update --global dotnet-ef --version 9.0.10 || true
+rm -rf Migrations
 dotnet ef migrations add InitialCreate
 dotnet ef database update
+dotnet run --launch-profile API
 ```
 
-## Observações
-- O diagrama PlantUML está em `docs/diagrama_classes_amostras_v2.puml`.
-- Para evitar ciclos de JSON, o projeto já usa `ReferenceHandler.IgnoreCycles`.
+Swagger:
+- https://localhost:5001/swagger

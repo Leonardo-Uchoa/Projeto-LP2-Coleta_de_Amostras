@@ -1,0 +1,48 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package "API.Models.Entities" {
+  class Funcionario {
+    +int Id
+    +string Nome
+    +string Matricula
+    +string Email
+    +CargoFuncionario Cargo
+  }
+
+  abstract class Amostra {
+    +int Id
+    +string Nome
+    +string Lote
+    +DateTime Validade
+    +int TamanhoEmMl
+    +int FuncionarioQueGuardouId
+  }
+
+  class AmostraSuco {
+    +int PrateleiraContraProvaNumero
+  }
+
+  class AmostraExtracao {
+    +int CaixaCamaraFriaNumero
+  }
+
+  class Pedido {
+    +int Id
+    +DateTime CriadoEm
+    +int SolicitanteId
+    +int FuncionarioQueVaiRetirarId
+    +string LoteAmostra
+    +OrigemPedido Origem
+    +int LocalNumero
+    +int Quantidade
+  }
+}
+
+AmostraSuco -|> Amostra
+AmostraExtracao -|> Amostra
+
+Amostra "*" --> "1" Funcionario : FuncionarioQueGuardouId
+Pedido "*" --> "1" Funcionario : SolicitanteId
+Pedido "*" --> "1" Funcionario : FuncionarioQueVaiRetirarId
+@enduml
